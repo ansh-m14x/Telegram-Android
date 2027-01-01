@@ -168,7 +168,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
         // the pages are made by these two, and checkOptionalTabs() keeps them, the tabs and the pages together
         newsTabShown = getMessagesController().newsFeedAllowed();
-        callsTabShown = getMessagesController().callsTabShown();
+        callsTabShown = true; // Devgram: Settings is opened from the top bar
 
         Bulletin.Delegate delegate = new Bulletin.Delegate() {
             @Override
@@ -1098,7 +1098,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     /** News or Contacts, Calls or Settings: the tabs and their pages follow the news_feed app config and the user's Calls tab setting. */
     private void checkOptionalTabs() {
         final boolean news = getMessagesController().newsFeedAllowed();
-        final boolean calls = getMessagesController().callsTabShown();
+        final boolean calls = true; // Devgram
         final boolean newsChanged = news != newsTabShown, callsChanged = calls != callsTabShown;
         if (!newsChanged && !callsChanged) {
             return;
