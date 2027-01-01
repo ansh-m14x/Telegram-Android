@@ -8783,6 +8783,13 @@ public class Theme {
                 return animatingColors.valueAt(index);
             }
         }
+        final SparseIntArray material = currentTheme == null ? null : Material3.colors(currentTheme.isDark());
+        if (material != null) {
+            final int index = material.indexOfKey(key);
+            if (index >= 0) {
+                return material.valueAt(index);
+            }
+        }
         return getColorFromTable(currentColors, key, isDefault);
     }
 
