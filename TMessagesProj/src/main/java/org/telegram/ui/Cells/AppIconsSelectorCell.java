@@ -153,12 +153,11 @@ public class AppIconsSelectorCell extends RecyclerListView implements Notificati
     private void updateIconsVisibility() {
         availableIcons.clear();
         availableIcons.addAll(Arrays.asList(LauncherIconController.LauncherIcon.values()));
-        if (MessagesController.getInstance(currentAccount).premiumFeaturesBlocked()) {
-            for (int i = 0; i < availableIcons.size(); i++) {
-                if (availableIcons.get(i).premium) {
-                    availableIcons.remove(i);
-                    i--;
-                }
+        // Devgram: the Premium-only icons are not offered
+        for (int i = 0; i < availableIcons.size(); i++) {
+            if (availableIcons.get(i).premium) {
+                availableIcons.remove(i);
+                i--;
             }
         }
         getAdapter().notifyDataSetChanged();
