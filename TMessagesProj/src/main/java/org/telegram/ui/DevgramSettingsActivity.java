@@ -34,6 +34,7 @@ public class DevgramSettingsActivity extends BaseFragment {
         addSwitch(layout, "Confirm before calling", DevgramConfig.CONFIRM_CALLS);
         addSwitch(layout, "Hide my phone number in Settings", DevgramConfig.HIDE_PHONE);
         addSwitch(layout, "Show ID on profiles", DevgramConfig.SHOW_ID);
+        addSwitch(layout, "Show download speed on files", DevgramConfig.SHOW_SPEED);
         fragmentView = layout;
         return fragmentView;
     }

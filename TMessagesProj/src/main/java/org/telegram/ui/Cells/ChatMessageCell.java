@@ -15475,6 +15475,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     @Override
     public void onProgressDownload(String fileName, long downloadedSize, long totalSize) {
         float progress = totalSize == 0 ? 0 : Math.min(1f, downloadedSize / (float) totalSize);
+        devgramMeasureSpeed(fileName, downloadedSize);
         currentMessageObject.loadedFileSize = downloadedSize;
         createLoadingProgressLayout(downloadedSize, totalSize);
         if (drawVideoImageButton) {
@@ -15509,6 +15510,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     public void onProgressUpload(String fileName, long uploadedSize, long totalSize, boolean isEncrypted) {
         float progress = totalSize == 0 ? 0 : Math.min(1f, uploadedSize / (float) totalSize);
         currentMessageObject.loadedFileSize = uploadedSize;
+        devgramSpeed = 0;
         radialProgress.setProgress(progress, true);
         if (uploadedSize == totalSize && (currentPosition != null || currentMessageObject.isPaid())) {
             boolean sending = SendMessagesHelper.getInstance(currentAccount).isSendingMessage(currentMessageObject.getId());
@@ -15523,6 +15525,29 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             lastLoadingSizeTotal = totalSize;
         }
         createLoadingProgressLayout(uploadedSize, totalSize);
+    }
+
+    // Devgram: download speed, measured over at least half a second
+    private String devgramSpeedFile;
+    private int devgramSpeedMessageId;
+    private long devgramSampleSize, devgramSampleTime, devgramSpeed;
+
+    private void devgramMeasureSpeed(String fileName, long downloadedSize) {
+        final long now = android.os.SystemClock.elapsedRealtime();
+        final int id = currentMessageObject.getId();
+        if (!TextUtils.equals(fileName, devgramSpeedFile) || id != devgramSpeedMessageId
+                || downloadedSize < devgramSampleSize || now - devgramSampleTime > 5000) {
+            // another file, or the download was paused: start measuring again
+            devgramSpeedFile = fileName;
+            devgramSpeedMessageId = id;
+            devgramSpeed = 0;
+        } else if (now - devgramSampleTime >= 500) {
+            devgramSpeed = (downloadedSize - devgramSampleSize) * 1000 / (now - devgramSampleTime);
+        } else {
+            return;
+        }
+        devgramSampleSize = downloadedSize;
+        devgramSampleTime = now;
     }
 
     private void createLoadingProgressLayout(TLRPC.Document document) {
@@ -15584,6 +15609,14 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 }
             } else {
                 str = String.format("%s / %s", AndroidUtilities.formatFileSize(loadedSize), totalStr);
+            }
+        }
+        if (fullWidth && devgramSpeed > 0 && currentMessageObject.getId() == devgramSpeedMessageId
+                && android.os.SystemClock.elapsedRealtime() - devgramSampleTime < 3000
+                && org.telegram.messenger.DevgramConfig.isOn(org.telegram.messenger.DevgramConfig.SHOW_SPEED)) {
+            final String withSpeed = str + " · " + AndroidUtilities.formatFileSize(devgramSpeed) + "/s";
+            if (Theme.chat_infoPaint.measureText(withSpeed) <= backgroundWidth - dp(48)) {
+                str = withSpeed;
             }
         }
         w = (int) Math.ceil(Theme.chat_infoPaint.measureText(str));
