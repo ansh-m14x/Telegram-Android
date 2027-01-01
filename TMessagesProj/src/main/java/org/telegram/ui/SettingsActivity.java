@@ -779,6 +779,10 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             items.add(UItem.asShadow(null));
         }
 
+        // Devgram: developer info
+        items.add(SettingCell.Factory.of(100, IconBackgroundColors.BLUE.top, IconBackgroundColors.BLUE.bottom, R.drawable.settings_ask, getString(R.string.Support), "Developer: Ansh-m14x"));
+        items.add(UItem.asShadow(null));
+
         if (accountNumbers.size() > 0) {
             items.add(UItem.asHeader(getString(R.string.SettingsAccounts)));
             for (int i = 0; i < accountNumbers.size(); ++i) {
@@ -865,6 +869,19 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         } else {
             presentFragment(fragment);
         }
+    }
+
+    private void showDevgramSupport() {
+        final String[] links = {
+            "https://github.com/ansh-m14x",
+            "https://t.me/ServerHive_bot?start=dev_JSM886",
+            "https://t.me/Ansh_m14x"
+        };
+        final AlertDialog.Builder builder = new AlertDialog.Builder(getContext(), resourceProvider);
+        builder.setTitle("Ansh-m14x");
+        builder.setItems(new CharSequence[]{"GitHub", "Donate", "Telegram: @Ansh_m14x"},
+                (dialog, which) -> Browser.openUrl(getContext(), links[which]));
+        showDialog(builder.create());
     }
 
     private void onClick(UItem item, View view, int position, float x, float y) {
@@ -954,6 +971,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                 GiftRecipientSheet.open(BirthdayController.getInstance(UserConfig.selectedAccount).getState());
                 break;
 
+            case 100:
+                showDevgramSupport();
+                break;
             case 17:
                 showDialog(AlertsCreator.createSupportAlert(this, resourceProvider));
                 break;
