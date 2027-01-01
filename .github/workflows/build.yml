@@ -6,6 +6,9 @@ on:
 env:
   PKG: org.devgram.messenger
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -55,6 +58,8 @@ jobs:
           F=TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java
           sed -i "s/int APP_ID = .*;/int APP_ID = $TG_API_ID;/" $F
           sed -i "s/String APP_HASH = .*;/String APP_HASH = \"$TG_API_HASH\";/" $F
+          # build number, used by the in-app update check
+          sed -i "s/int BUILD = 0;/int BUILD = $GITHUB_RUN_NUMBER;/" TMessagesProj/src/main/java/org/telegram/messenger/DevgramUpdater.java
           # arm64 only, for a faster build
           sed -i -E 's/abiFilters "armeabi-v7a".*/abiFilters "arm64-v8a"/' TMessagesProj_App/build.gradle
 
@@ -79,3 +84,14 @@ jobs:
           name: devgram-apk
           path: TMessagesProj_App/build/outputs/apk/**/*.apk
           if-no-files-found: error
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="$(grep '^APP_VERSION_NAME=' gradle.properties | cut -d= -f2)-$GITHUB_RUN_NUMBER"
+          APK="devgram-$VERSION.apk"
+          cp "$(find TMessagesProj_App/build/outputs/apk -name '*.apk' | head -n 1)" "$APK"
+          gh release create "v$VERSION" "$APK" --repo "$GITHUB_REPOSITORY" --target "$(git rev-parse HEAD)" \
+            --title "Devgram $VERSION" --notes "Devgram build $GITHUB_RUN_NUMBER (arm64)" --latest \
+            || gh release upload "v$VERSION" "$APK" --repo "$GITHUB_REPOSITORY" --clobber

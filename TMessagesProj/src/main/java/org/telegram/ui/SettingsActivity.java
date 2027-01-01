@@ -880,8 +880,14 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         };
         final AlertDialog.Builder builder = new AlertDialog.Builder(getContext(), resourceProvider);
         builder.setTitle("Ansh-m14x");
-        builder.setItems(new CharSequence[]{"GitHub", "Donate", "Telegram: @Ansh_m14x"},
-                (dialog, which) -> Browser.openUrl(getContext(), links[which]));
+        builder.setItems(new CharSequence[]{"GitHub", "Donate", "Telegram: @Ansh_m14x", "Check for updates"},
+                (dialog, which) -> {
+                    if (which < links.length) {
+                        Browser.openUrl(getContext(), links[which]);
+                    } else {
+                        org.telegram.messenger.DevgramUpdater.check(getParentActivity(), true);
+                    }
+                });
         showDialog(builder.create());
     }
 
