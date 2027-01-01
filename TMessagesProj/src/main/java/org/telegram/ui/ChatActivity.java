@@ -1377,6 +1377,19 @@ public class ChatActivity extends BaseFragment implements
     private ValueAnimator searchExpandAnimator;
     private float searchExpandProgress;
 
+    // Devgram: effect for a fresh message in an open private chat
+    private void devgramPlayEffect(ArrayList<MessageObject> messages, boolean scheduled) {
+        if (scheduled || currentUser == null || currentUser.bot || chatMode != 0 || paused || contentView == null || messages.isEmpty()
+                || !org.telegram.messenger.DevgramConfig.isOn(org.telegram.messenger.DevgramConfig.CHAT_EFFECTS)) {
+            return;
+        }
+        final MessageObject message = messages.get(messages.size() - 1);
+        if (message.messageOwner == null || Math.abs(getConnectionsManager().getCurrentTime() - message.messageOwner.date) > 30) {
+            return; // older messages arriving late
+        }
+        org.telegram.ui.Components.DevgramEffectView.play(contentView, message.messageText);
+    }
+
     public static ChatActivity of(long dialogId) {
         Bundle bundle = new Bundle();
         if (dialogId >= 0) {
@@ -23740,6 +23753,7 @@ public class ChatActivity extends BaseFragment implements
                     invalidatePaidMessagesPriceOnIncoming(arr);
                 }
                 processNewMessages(arr);
+                devgramPlayEffect(arr, scheduled);
             } else if (ChatObject.isChannel(currentChat) && !currentChat.megagroup && chatInfo != null && did == -chatInfo.linked_chat_id) {
                 for (int a = 0, N = arr.size(); a < N; a++) {
                     MessageObject messageObject = arr.get(a);

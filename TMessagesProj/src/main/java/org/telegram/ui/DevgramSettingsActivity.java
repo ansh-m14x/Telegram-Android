@@ -56,6 +56,7 @@ public class DevgramSettingsActivity extends BaseFragment {
         addSwitch(layout, "Hide my phone number in Settings", DevgramConfig.HIDE_PHONE);
         addSwitch(layout, "Show ID on profiles", DevgramConfig.SHOW_ID);
         addSwitch(layout, "Show download speed on files", DevgramConfig.SHOW_SPEED);
+        addSwitch(layout, "Animated effects in private chats", DevgramConfig.CHAT_EFFECTS);
         addSwitch(layout, "Hide Premium emoji in keyboard", DevgramConfig.HIDE_PREMIUM_EMOJI);
         addRow(layout, DevgramFont.file().exists() ? "Change custom font" : "Custom font", v -> pickFile("*/*", PICK_FONT));
         addRow(layout, "Reset font to default", v -> {
