@@ -9,6 +9,7 @@ public final class DevgramConfig {
     public static final String SECONDS = "seconds";
     public static final String CONFIRM_CALLS = "confirm_calls";
     public static final String HIDE_PHONE = "hide_phone";
+    public static final String SHOW_ID = "show_id";
 
     private static SharedPreferences prefs() {
         return ApplicationLoader.applicationContext.getSharedPreferences("devgram", Context.MODE_PRIVATE);

@@ -33,6 +33,7 @@ public class DevgramSettingsActivity extends BaseFragment {
         addSwitch(layout, "Show seconds in message time", DevgramConfig.SECONDS);
         addSwitch(layout, "Confirm before calling", DevgramConfig.CONFIRM_CALLS);
         addSwitch(layout, "Hide my phone number in Settings", DevgramConfig.HIDE_PHONE);
+        addSwitch(layout, "Show ID on profiles", DevgramConfig.SHOW_ID);
         fragmentView = layout;
         return fragmentView;
     }
