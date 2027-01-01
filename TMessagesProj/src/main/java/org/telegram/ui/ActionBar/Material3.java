@@ -126,6 +126,7 @@ final class Material3 {
         put(t, ON_CONTAINER, Theme.key_chat_outSentCheckRead);
         put(t, OUTLINE, Theme.key_switchTrack);
         put(t, OUTLINE, Theme.key_switch2Track);
+        put(t, OUTLINE, Theme.key_chats_unreadCounterMuted);
         t.put(Theme.key_chat_outBubbleGradient1, 0);
         t.put(Theme.key_chat_outBubbleGradient2, 0);
         t.put(Theme.key_chat_outBubbleGradient3, 0);
