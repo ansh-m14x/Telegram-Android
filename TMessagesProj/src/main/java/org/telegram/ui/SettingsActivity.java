@@ -529,7 +529,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         titleView.setText(UserObject.getUserName(user));
         final StringBuilder sb = new StringBuilder();
         if (user != null) {
-            sb.append(PhoneFormat.getInstance().format("+" + user.phone));
+            sb.append(org.telegram.messenger.DevgramConfig.isOn(org.telegram.messenger.DevgramConfig.HIDE_PHONE) ? "Phone hidden" : PhoneFormat.getInstance().format("+" + user.phone));
         }
         final String username = UserObject.getPublicUsername(user);
         if (username != null) {
@@ -779,7 +779,8 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             items.add(UItem.asShadow(null));
         }
 
-        // Devgram: developer info
+        // Devgram
+        items.add(SettingCell.Factory.of(101, IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom, R.drawable.settings_features, "Devgram Settings", "Extra features"));
         items.add(SettingCell.Factory.of(100, IconBackgroundColors.BLUE.top, IconBackgroundColors.BLUE.bottom, R.drawable.settings_ask, getString(R.string.Support), "Developer: Ansh-m14x"));
         items.add(UItem.asShadow(null));
 
@@ -971,6 +972,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                 GiftRecipientSheet.open(BirthdayController.getInstance(UserConfig.selectedAccount).getState());
                 break;
 
+            case 101:
+                presentSettingFragment(new DevgramSettingsActivity());
+                break;
             case 100:
                 showDevgramSupport();
                 break;

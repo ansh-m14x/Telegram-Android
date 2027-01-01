@@ -1,0 +1,24 @@
+package org.telegram.messenger;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+/** Devgram's own switches. */
+public final class DevgramConfig {
+
+    public static final String SECONDS = "seconds";
+    public static final String CONFIRM_CALLS = "confirm_calls";
+    public static final String HIDE_PHONE = "hide_phone";
+
+    private static SharedPreferences prefs() {
+        return ApplicationLoader.applicationContext.getSharedPreferences("devgram", Context.MODE_PRIVATE);
+    }
+
+    public static boolean isOn(String key) {
+        return ApplicationLoader.applicationContext != null && prefs().getBoolean(key, false);
+    }
+
+    public static void set(String key, boolean value) {
+        prefs().edit().putBoolean(key, value).apply();
+    }
+}
