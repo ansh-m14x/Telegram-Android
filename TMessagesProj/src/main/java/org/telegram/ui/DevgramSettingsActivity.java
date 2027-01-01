@@ -5,8 +5,10 @@ import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
+import android.net.Uri;
 import android.view.View;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.Toast;
 
 import androidx.core.content.pm.ShortcutInfoCompat;
@@ -14,6 +16,7 @@ import androidx.core.content.pm.ShortcutManagerCompat;
 import androidx.core.graphics.drawable.IconCompat;
 
 import org.telegram.messenger.DevgramConfig;
+import org.telegram.messenger.DevgramFont;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.ImageLoader;
 import org.telegram.messenger.R;
@@ -23,6 +26,12 @@ import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Cells.TextCell;
 import org.telegram.ui.Cells.TextCheckCell;
 import org.telegram.ui.Components.LayoutHelper;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 
 public class DevgramSettingsActivity extends BaseFragment {
 
@@ -47,23 +56,78 @@ public class DevgramSettingsActivity extends BaseFragment {
         addSwitch(layout, "Hide my phone number in Settings", DevgramConfig.HIDE_PHONE);
         addSwitch(layout, "Show ID on profiles", DevgramConfig.SHOW_ID);
         addSwitch(layout, "Show download speed on files", DevgramConfig.SHOW_SPEED);
+        addSwitch(layout, "Hide Premium emoji in keyboard", DevgramConfig.HIDE_PREMIUM_EMOJI);
+        addRow(layout, DevgramFont.file().exists() ? "Change custom font" : "Custom font", v -> pickFile("*/*", PICK_FONT));
+        addRow(layout, "Reset font to default", v -> {
+            if (DevgramFont.file().delete()) {
+                toast("Close and reopen Devgram to apply");
+            }
+        });
         final TextCell iconCell = new TextCell(context);
         iconCell.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundWhite));
         iconCell.setText("Home screen icon from a photo", false);
-        iconCell.setOnClickListener(v -> pickPhoto());
+        iconCell.setOnClickListener(v -> pickFile("image/*", PICK_ICON));
         layout.addView(iconCell, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
-        fragmentView = layout;
+        final ScrollView scroll = new ScrollView(context);
+        scroll.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundGray));
+        scroll.addView(layout);
+        fragmentView = scroll;
         return fragmentView;
     }
 
     private static final int PICK_ICON = 9101;
 
-    private void pickPhoto() {
+    private static final int PICK_FONT = 9102;
+
+    private void addRow(LinearLayout layout, String title, View.OnClickListener listener) {
+        final TextCell cell = new TextCell(layout.getContext());
+        cell.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundWhite));
+        cell.setText(title, true);
+        cell.setOnClickListener(listener);
+        layout.addView(cell, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+    }
+
+    private void toast(String text) {
+        if (getParentActivity() != null) {
+            Toast.makeText(getParentActivity(), text, Toast.LENGTH_LONG).show();
+        }
+    }
+
+    // copied aside and checked first, so a bad file never replaces a working font
+    private void installFont(Context context, Uri uri) {
+        final File temp = new File(context.getCacheDir(), "devgram_font.tmp");
+        try (InputStream in = context.getContentResolver().openInputStream(uri);
+             OutputStream out = new FileOutputStream(temp)) {
+            final byte[] buffer = new byte[8192];
+            long total = 0;
+            int read;
+            while ((read = in.read(buffer)) != -1) {
+                total += read;
+                if (total > 20 * 1024 * 1024) {
+                    throw new IOException("font file too large");
+                }
+                out.write(buffer, 0, read);
+            }
+        } catch (Exception e) {
+            FileLog.e(e);
+            temp.delete();
+            toast("Could not read that file (20 MB at most)");
+            return;
+        }
+        if (DevgramFont.read(temp) == null || !temp.renameTo(DevgramFont.file())) {
+            temp.delete();
+            toast("That is not a usable .ttf or .otf font");
+            return;
+        }
+        toast("Font saved. Close and reopen Devgram to apply");
+    }
+
+    private void pickFile(String type, int requestCode) {
         final Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
-        intent.setType("image/*");
+        intent.setType(type);
         intent.addCategory(Intent.CATEGORY_OPENABLE);
         try {
-            startActivityForResult(intent, PICK_ICON);
+            startActivityForResult(intent, requestCode);
         } catch (ActivityNotFoundException e) {
             FileLog.e(e);
         }
@@ -71,11 +135,15 @@ public class DevgramSettingsActivity extends BaseFragment {
 
     @Override
     public void onActivityResultFragment(int requestCode, int resultCode, Intent data) {
-        if (requestCode != PICK_ICON || resultCode != Activity.RESULT_OK || data == null || data.getData() == null) {
+        if (requestCode != PICK_ICON && requestCode != PICK_FONT || resultCode != Activity.RESULT_OK || data == null || data.getData() == null) {
             return;
         }
         final Context context = getParentActivity();
         if (context == null) {
+            return;
+        }
+        if (requestCode == PICK_FONT) {
+            installFont(context, data.getData());
             return;
         }
         // Android has no way to give the app itself a picture as its icon: a pinned shortcut can carry one
