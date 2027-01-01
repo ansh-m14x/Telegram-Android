@@ -7534,6 +7534,8 @@ public class Theme {
                 dialogs_nameEncryptedPaint[a].setTypeface(AndroidUtilities.bold());
                 dialogs_messagePaint[a] = new TextPaint(TextPaint.ANTI_ALIAS_FLAG);
                 dialogs_messagePrintingPaint[a] = new TextPaint(TextPaint.ANTI_ALIAS_FLAG);
+                dialogs_messagePaint[a].setTypeface(org.telegram.messenger.DevgramFont.regular());
+                dialogs_messagePrintingPaint[a].setTypeface(org.telegram.messenger.DevgramFont.regular());
             }
             dialogs_searchNamePaint = new TextPaint(TextPaint.ANTI_ALIAS_FLAG);
             dialogs_searchNamePaint.setTypeface(AndroidUtilities.bold());
@@ -7755,6 +7757,12 @@ public class Theme {
             chat_msgTextPaintTwoEmoji.setTextSize(dp(24 + 14));
             chat_msgTextPaintThreeEmoji.setTextSize(dp(20 + 10));
             chat_msgTextPaint.setTextSize(dp(SharedConfig.fontSize));
+            // Devgram: custom font for message text
+            final Typeface devgramFont = org.telegram.messenger.DevgramFont.regular();
+            if (devgramFont != null) {
+                chat_msgTextPaint.setTypeface(devgramFont);
+                chat_msgGameTextPaint.setTypeface(devgramFont);
+            }
             chat_msgGameTextPaint.setTextSize(dp(14));
             chat_msgBotButtonPaint.setTextSize(dp(15));
             float smallerDp = (2 * SharedConfig.fontSize + 10) / 3f; // 6f + SharedConfig.fontSize / 2f;

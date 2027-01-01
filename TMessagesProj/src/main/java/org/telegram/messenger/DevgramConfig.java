@@ -11,6 +11,7 @@ public final class DevgramConfig {
     public static final String HIDE_PHONE = "hide_phone";
     public static final String SHOW_ID = "show_id";
     public static final String SHOW_SPEED = "show_speed";
+    public static final String HIDE_PREMIUM_EMOJI = "hide_premium_emoji";
 
     private static SharedPreferences prefs() {
         return ApplicationLoader.applicationContext.getSharedPreferences("devgram", Context.MODE_PRIVATE);

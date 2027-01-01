@@ -7423,7 +7423,7 @@ public class EmojiView extends FrameLayout implements
 
         public void processEmoji(boolean updateEmojipacks) {
             emojipacksProcessed.clear();
-            if (!allowAnimatedEmoji) {
+            if (!allowAnimatedEmoji || org.telegram.messenger.DevgramConfig.isOn(org.telegram.messenger.DevgramConfig.HIDE_PREMIUM_EMOJI)) {
                 return;
             }
 
