@@ -798,7 +798,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
 
         // Devgram
         items.add(SettingCell.Factory.of(101, IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom, R.drawable.settings_features, "Devgram Settings", "Extra features"));
+        items.add(SettingCell.Factory.of(103, IconBackgroundColors.GREEN.top, IconBackgroundColors.GREEN.bottom, R.drawable.msg_download, "Download manager", "Direct links, pause and resume"));
         items.add(SettingCell.Factory.of(100, IconBackgroundColors.BLUE.top, IconBackgroundColors.BLUE.bottom, R.drawable.settings_ask, getString(R.string.Support), "Developer: Ansh-m14x"));
+        items.add(SettingCell.Factory.of(102, IconBackgroundColors.ORANGE.top, IconBackgroundColors.ORANGE.bottom, R.drawable.msg_retry, "Check for updates", "Devgram releases"));
         items.add(UItem.asShadow(null));
 
         if (accountNumbers.size() > 0) {
@@ -900,13 +902,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         };
         final AlertDialog.Builder builder = new AlertDialog.Builder(getContext(), resourceProvider);
         builder.setTitle("Ansh-m14x");
-        builder.setItems(new CharSequence[]{"GitHub", "Donate", "Telegram: @Ansh_m14x", "Check for updates"},
+        builder.setItems(new CharSequence[]{"GitHub", "Donate", "Telegram: @Ansh_m14x"},
                 (dialog, which) -> {
-                    if (which < links.length) {
-                        Browser.openUrl(getContext(), links[which]);
-                    } else {
-                        org.telegram.messenger.DevgramUpdater.check(getParentActivity(), true);
-                    }
+                    Browser.openUrl(getContext(), links[which]);
                 });
         showDialog(builder.create());
     }
@@ -1003,6 +1001,12 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
 
             case 101:
                 presentSettingFragment(new DevgramSettingsActivity());
+                break;
+            case 102:
+                org.telegram.messenger.DevgramUpdater.check(getParentActivity(), true);
+                break;
+            case 103:
+                presentSettingFragment(new DevgramDownloadsActivity());
                 break;
             case 100:
                 showDevgramSupport();
