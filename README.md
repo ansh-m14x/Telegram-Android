@@ -5,6 +5,14 @@ Based on the official [Telegram for Android](https://github.com/TelegramMessenge
 
 The app code is on the [`material3`](../../tree/material3) branch.
 
+## Preview
+
+Design mockups; the real app can look a little different.
+
+| Home | Devgram Settings | Private notes | Download manager |
+|---|---|---|---|
+| <img src="preview/home.png" width="200"> | <img src="preview/settings.png" width="200"> | <img src="preview/notes.png" width="200"> | <img src="preview/downloads.png" width="200"> |
+
 ## Features
 
 ### Look
