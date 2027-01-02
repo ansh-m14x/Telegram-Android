@@ -1,3 +1,60 @@
+# Devgram
+
+A Telegram client for Android with extra features, made by [Ansh-m14x](https://github.com/ansh-m14x).
+Based on the official [Telegram for Android](https://github.com/TelegramMessenger/Telegram-Android) 13.5.0. Devgram is not an official Telegram app.
+
+The app code is on the [`material3`](../../tree/material3) branch.
+
+## Features
+
+### Look
+- Material 3 interface (follows wallpaper colors on Android 12+)
+- Devgram name, logo and splash screen
+- Avatar shape: any step from square to circle
+- New switch style
+- Hide divider lines
+- Hide the floating button on the chat list
+- Hide stories
+- Hide unread counters on folder tabs
+- Custom chat list title
+- Custom font (TTF or OTF)
+- Home screen shortcut with your own photo as its icon
+
+### Chats
+- Message details: message, chat and sender IDs, time, file size
+- Seconds in message time
+- Animated effects in private chats
+- Hide Premium emoji in the keyboard
+- Download speed shown on files
+
+### Privacy and safety
+- Private notes, encrypted with their own password
+- Hide your phone number in Settings
+- Confirm before calling
+
+### Tools
+- Download manager for direct web links, with pause and resume
+- User ID on profiles
+- Check for updates, with an automatic release for every build
+
+Most features are switched on in **Settings → Devgram Settings**.
+Private notes and Settings are icons at the top of the chat list.
+
+## Building with GitHub Actions
+1. Add these repository secrets: `TG_API_ID`, `TG_API_HASH`, `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`.
+2. Open **Actions → Build Devgram → Run workflow**.
+3. Download the APK from **Releases**. It is built for arm64 phones.
+
+## Support
+- Telegram: [@Ansh_m14x](https://t.me/Ansh_m14x)
+- GitHub: [ansh-m14x](https://github.com/ansh-m14x)
+- [Donate](https://t.me/ServerHive_bot?start=dev_JSM886)
+
+## License
+Same license as Telegram for Android (GPL v2). The original README follows.
+
+---
+
 ## Telegram messenger for Android
 
 [Telegram](https://telegram.org) is a messaging app with a focus on speed and security. It’s superfast, simple and free.
