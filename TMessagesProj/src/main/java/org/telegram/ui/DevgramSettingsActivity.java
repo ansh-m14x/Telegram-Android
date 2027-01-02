@@ -69,6 +69,7 @@ public class DevgramSettingsActivity extends BaseFragment {
         addSwitch(layout, "Hide unread counters on folder tabs", DevgramConfig.HIDE_TAB_COUNTERS);
         addSwitch(layout, "Hide stories", DevgramConfig.HIDE_STORIES);
         addSwitch(layout, "Message details in the message menu", DevgramConfig.MESSAGE_DETAILS);
+        addSwitch(layout, "Wallpaper colors instead of purple (reopen app)", DevgramConfig.WALLPAPER_COLORS);
         addAvatarSlider(layout);
         addRow(layout, "Chat list title", v -> editTitle());
         addRow(layout, DevgramFont.file().exists() ? "Change custom font" : "Custom font", v -> pickFile("*/*", PICK_FONT));

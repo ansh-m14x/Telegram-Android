@@ -20,6 +20,8 @@ public final class DevgramConfig {
     public static final String HIDE_STORIES = "hide_stories";
     public static final String MESSAGE_DETAILS = "message_details";
 
+    public static final String WALLPAPER_COLORS = "wallpaper_colors";
+
     private static final String AVATAR_ROUNDNESS = "avatar_roundness";
     private static final String HOME_TITLE = "home_title";
 
@@ -40,7 +42,7 @@ public final class DevgramConfig {
             if (ApplicationLoader.applicationContext == null) {
                 return 100;
             }
-            avatarRoundness = prefs().getInt(AVATAR_ROUNDNESS, 100);
+            avatarRoundness = prefs().getInt(AVATAR_ROUNDNESS, 67);
         }
         return avatarRoundness;
     }
