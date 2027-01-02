@@ -2852,6 +2852,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     final boolean lock = !org.telegram.messenger.DevgramLock.isLocked(target);
                     DevgramAuth.ask(getParentActivity(), lock ? "Set chat lock" : "Remove chat lock", () -> {
                         org.telegram.messenger.DevgramLock.setLocked(target, lock);
+                        getNotificationCenter().postNotificationName(NotificationCenter.dialogsNeedReload);
                         createActionBarMenu(false);
                         android.widget.Toast.makeText(getParentActivity(), lock ? "Chat locked" : "Chat lock removed", android.widget.Toast.LENGTH_SHORT).show();
                     }, () -> {});

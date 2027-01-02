@@ -2497,6 +2497,16 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
         animatedEmojiStackName = AnimatedEmojiSpan.update(AnimatedEmojiDrawable.CACHE_TYPE_MESSAGES, this, animatedEmojiStackName, nameLayout);
 
 
+        if (org.telegram.messenger.DevgramLock.isLocked(currentDialogId)) {
+            // Locked chat: keep the name, hide the message, draft and thumbnails.
+            messageString = "New message";
+            messageNameString = null;
+            buttonString = null;
+            thumbsCount = 0;
+            hasVideoThumb = false;
+            currentMessagePaint = Theme.dialogs_messagePaint[paintIndex];
+        }
+
         int messageWidth;
         int avatarLeft;
         int avatarTop;
