@@ -566,9 +566,7 @@ public class NotificationsController extends BaseController implements Notificat
                         DialogObject.isEncryptedDialog(dialog_id) || messageObject.messageOwner.peer_id.channel_id != 0 && !messageObject.isSupergroup()) {
                     continue;
                 }
-                if (!DevgramLock.isLocked(messageObject.getDialogId())) {
-                    popupArray.add(0, messageObject);
-                }
+                popupArray.add(0, messageObject);
             }
             if (!popupArray.isEmpty() && !AndroidUtilities.needShowPasscode() && !SharedConfig.isWaitingForPasscodeEnter) {
                 AndroidUtilities.runOnUIThread(() -> {
@@ -1020,9 +1018,7 @@ public class NotificationsController extends BaseController implements Notificat
             popup = 0;
         }
         if (popup != 0) {
-            if (!DevgramLock.isLocked(messageObject.getDialogId())) {
-                popupArrayAdd.add(0, messageObject);
-            }
+            popupArrayAdd.add(0, messageObject);
         }
         return popup;
     }
@@ -1874,16 +1870,6 @@ public class NotificationsController extends BaseController implements Notificat
         if (AndroidUtilities.needShowPasscode() || SharedConfig.isWaitingForPasscodeEnter) {
             return LocaleController.getString(R.string.NotificationHiddenMessage);
         }
-        if (DevgramLock.isLocked(messageObject.getDialogId())) {
-            // Locked chat: show who wrote, never what they wrote.
-            if (userName != null) {
-                userName[0] = devgramSenderName(messageObject);
-            }
-            if (preview != null) {
-                preview[0] = false;
-            }
-            return "New message";
-        }
         long dialogId = messageObject.messageOwner.dialog_id;
         long chat_id = messageObject.messageOwner.peer_id.chat_id != 0 ? messageObject.messageOwner.peer_id.chat_id : messageObject.messageOwner.peer_id.channel_id;
         long fromId = messageObject.messageOwner.peer_id.user_id;
@@ -2576,23 +2562,9 @@ public class NotificationsController extends BaseController implements Notificat
         return stringBuilder.toString();
     }
 
-    private String devgramSenderName(MessageObject messageObject) {
-        TLGen_User user = getMessagesController().getUser(messageObject.getDialogId());
-        return user != null ? UserObject.getUserName(user) : messageObject.localName;
-    }
-
     private String getStringForMessage(MessageObject messageObject, boolean shortMessage, boolean[] text, boolean[] preview) {
         if (AndroidUtilities.needShowPasscode() || SharedConfig.isWaitingForPasscodeEnter) {
             return LocaleController.getString(R.string.YouHaveNewMessage);
-        }
-        if (!messageObject.isStoryPush && !messageObject.isStoryMentionPush && DevgramLock.isLocked(messageObject.getDialogId())) {
-            if (text != null) {
-                text[0] = true;
-            }
-            if (preview != null) {
-                preview[0] = false;
-            }
-            return devgramSenderName(messageObject) + ": New message";
         }
         if (messageObject.isStoryPush || messageObject.isStoryMentionPush) {
             return "!" + messageObject.messageOwner.message;
