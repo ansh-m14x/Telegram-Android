@@ -376,9 +376,46 @@ public class Switch extends View implements Theme.Colorable {
         invalidate();
     }
 
+    private final android.graphics.Paint devgramPaint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+    private final android.graphics.RectF devgramTrack = new android.graphics.RectF();
+
+    /** Material 3 look: outlined when off, filled with a bigger knob when on. */
+    private void drawDevgramSwitch(Canvas canvas) {
+        final float width = AndroidUtilities.dp(36);
+        final float height = AndroidUtilities.dp(20);
+        final float x = (getMeasuredWidth() - width) / 2f;
+        final float cy = getMeasuredHeight() / 2f;
+        final int off = Theme.getColor(Theme.key_windowBackgroundWhiteGrayText, resourcesProvider);
+        final int on = Theme.getColor(trackCheckedColorKey, resourcesProvider);
+        final float stroke = AndroidUtilities.dpf2(2);
+
+        devgramTrack.set(x, cy - height / 2f, x + width, cy + height / 2f);
+        devgramPaint.setStyle(android.graphics.Paint.Style.FILL);
+        devgramPaint.setColor(on);
+        devgramPaint.setAlpha((int) (255 * progress));
+        canvas.drawRoundRect(devgramTrack, height / 2f, height / 2f, devgramPaint);
+
+        devgramTrack.inset(stroke / 2f, stroke / 2f);
+        devgramPaint.setStyle(android.graphics.Paint.Style.STROKE);
+        devgramPaint.setStrokeWidth(stroke);
+        devgramPaint.setColor(off);
+        devgramPaint.setAlpha((int) (255 * (1f - progress)));
+        canvas.drawRoundRect(devgramTrack, height / 2f, height / 2f, devgramPaint);
+
+        devgramPaint.setStyle(android.graphics.Paint.Style.FILL);
+        devgramPaint.setColor(isChecked ? Theme.getColor(thumbCheckedColorKey, resourcesProvider) : off);
+        final float radius = AndroidUtilities.dpf2(5) + AndroidUtilities.dpf2(3) * progress;
+        canvas.drawCircle(x + height / 2f + (width - height) * progress, cy, radius, devgramPaint);
+    }
+
     @Override
     protected void onDraw(Canvas canvas) {
         if (getVisibility() != VISIBLE) {
+            return;
+        }
+
+        if (org.telegram.messenger.DevgramConfig.isOn(org.telegram.messenger.DevgramConfig.NEW_SWITCH)) {
+            drawDevgramSwitch(canvas);
             return;
         }
 

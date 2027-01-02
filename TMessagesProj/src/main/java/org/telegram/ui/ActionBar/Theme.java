@@ -7447,7 +7447,11 @@ public class Theme {
         if (dividerPaint == null) {
             return;
         }
-        dividerPaint.setColor(getColor(key_divider));
+        final boolean noDividers = org.telegram.messenger.DevgramConfig.isOn(org.telegram.messenger.DevgramConfig.HIDE_DIVIDERS);
+        dividerPaint.setColor(noDividers ? 0 : getColor(key_divider));
+        if (noDividers && dividerExtraPaint != null) {
+            dividerExtraPaint.setColor(0);
+        }
         linkSelectionPaint.setColor(getColor(key_windowBackgroundWhiteLinkSelection));
 
         for (int a = 0; a < avatarDrawables.length; a++) {
