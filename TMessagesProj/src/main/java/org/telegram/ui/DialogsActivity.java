@@ -3362,6 +3362,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         fragmentSearchFieldWatcher.setDoNotCloseAfterFieldEmpty();
 
         if (initialDialogsType == DIALOGS_TYPE_DEFAULT) {
+            final ActionBarMenuItem notesItem = menu.addItem(1002, R.drawable.msg_secret);
+            notesItem.setContentDescription("Private notes");
+            notesItem.setOnClickListener(v -> presentFragment(new DevgramNotesActivity()));
             final ActionBarMenuItem settingsItem = menu.addItem(1001, R.drawable.msg_settings);
             settingsItem.setContentDescription(LocaleController.getString(R.string.Settings));
             settingsItem.setOnClickListener(v -> presentFragment(new SettingsActivity()));
