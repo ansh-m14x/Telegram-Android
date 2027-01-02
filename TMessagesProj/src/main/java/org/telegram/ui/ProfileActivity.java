@@ -619,6 +619,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private final static int enable_no_forwards = 46;
     private final static int disable_no_forwards = 47;
     private final static int send_money = 48;
+    private final static int devgram_chat_lock = 901;
 
     private Rect rect = new Rect();
 
@@ -2846,6 +2847,14 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     presentFragment(fragment);
                 } else if (id == share) {
                     onShareClicked();
+                } else if (id == devgram_chat_lock) {
+                    final long target = userId;
+                    final boolean lock = !org.telegram.messenger.DevgramLock.isLocked(target);
+                    DevgramAuth.ask(getParentActivity(), lock ? "Set chat lock" : "Remove chat lock", () -> {
+                        org.telegram.messenger.DevgramLock.setLocked(target, lock);
+                        createActionBarMenu(false);
+                        android.widget.Toast.makeText(getParentActivity(), lock ? "Chat locked" : "Chat lock removed", android.widget.Toast.LENGTH_SHORT).show();
+                    }, () -> {});
                 } else if (id == add_shortcut) {
                     try {
                         long did;
@@ -12836,6 +12845,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     otherItem.addSubItem(edit_contact, R.drawable.msg_edit, LocaleController.getString(R.string.EditContact));
                     otherItem.addSubItem(delete_contact, R.drawable.msg_delete, LocaleController.getString(R.string.DeleteContact));
                 }
+                otherItem.addSubItem(devgram_chat_lock, R.drawable.msg_secret, org.telegram.messenger.DevgramLock.isLocked(userId) ? "Remove chat lock" : "Set chat lock");
                 if (!UserObject.isDeleted(user) && !isBot && currentEncryptedChat == null && !userBlocked && userId != 333000 && userId != 777000 && userId != 42777) {
                     if (!BuildVars.IS_BILLING_UNAVAILABLE && !user.self && !user.bot && !MessagesController.isSupportUser(user) && !getMessagesController().premiumPurchaseBlocked()) {
                         StarsController.getInstance(currentAccount).loadStarGifts();
