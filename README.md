@@ -7,7 +7,7 @@ The app code is on the [`material3`](../../tree/material3) branch.
 
 ## Preview
 
-Design mockups; the real app can look a little different.
+Preview images with sample chats. The app can look a little different.
 
 | Home | Devgram Settings | Private notes | Download manager |
 |---|---|---|---|
