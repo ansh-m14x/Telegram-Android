@@ -1377,45 +1377,6 @@ public class ChatActivity extends BaseFragment implements
     private ValueAnimator searchExpandAnimator;
     private float searchExpandProgress;
 
-    // Devgram: chat lock. A cover hides the chat until the phone's owner is confirmed.
-    private View devgramLockView;
-    private int devgramUnlocked = -1;
-    private boolean devgramPrompting;
-
-    private void devgramCheckLock(boolean prompt) {
-        if (contentView == null || devgramUnlocked == org.telegram.messenger.DevgramLock.generation
-                || !org.telegram.messenger.DevgramLock.isLocked(dialog_id)) {
-            return;
-        }
-        if (devgramLockView == null) {
-            final android.widget.TextView cover = new android.widget.TextView(contentView.getContext());
-            cover.setText("Chat locked\nTap to unlock");
-            cover.setGravity(android.view.Gravity.CENTER);
-            cover.setTextSize(18);
-            cover.setTextColor(getThemedColor(Theme.key_windowBackgroundWhiteBlackText));
-            cover.setBackgroundColor(getThemedColor(Theme.key_windowBackgroundWhite));
-            cover.setElevation(AndroidUtilities.dp(100));
-            cover.setOnClickListener(v -> devgramCheckLock(true));
-            contentView.addView(devgramLockView = cover, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
-        }
-        if (!prompt || devgramPrompting || isInPreviewMode()) {
-            return;
-        }
-        devgramPrompting = true;
-        AndroidUtilities.hideKeyboard(devgramLockView);
-        DevgramAuth.ask(getParentActivity(), "Unlock chat", () -> {
-            devgramPrompting = false;
-            devgramUnlocked = org.telegram.messenger.DevgramLock.generation;
-            if (devgramLockView != null) {
-                contentView.removeView(devgramLockView);
-                devgramLockView = null;
-            }
-        }, () -> {
-            devgramPrompting = false;
-            finishFragment();
-        });
-    }
-
     // Devgram: effect for a fresh message in an open private chat
     private void devgramPlayEffect(ArrayList<MessageObject> messages, boolean scheduled) {
         if (scheduled || currentUser == null || currentUser.bot || chatMode != 0 || paused || contentView == null || messages.isEmpty()
@@ -8950,9 +8911,6 @@ public class ChatActivity extends BaseFragment implements
         }
 
         contentView.addView(fireworksOverlay = new FireworksOverlay(context), LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
-        devgramLockView = null;
-        devgramUnlocked = -1;
-        devgramCheckLock(false);
 
         if (!DialogObject.isEncryptedDialog(getDialogId()) && (chatMode == MODE_DEFAULT || chatMode == MODE_SAVED) && !isInsideContainer && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             messageMetricsView = new ChatActivityMessageMetricsView(context);
@@ -31820,7 +31778,6 @@ public class ChatActivity extends BaseFragment implements
     @Override
     public void onResume() {
         super.onResume();
-        devgramCheckLock(true);
         checkShowBlur(false);
         activityResumeTime = System.currentTimeMillis();
         if (wasPaused && currentUser != null && currentUser.bot && chatMode == MODE_DEFAULT) {
