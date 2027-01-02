@@ -1291,6 +1291,21 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
         bitmapPainter = painter;
     }
 
+    private final int[] devgramCorners = new int[4];
+
+    /** Avatars take the corner size chosen in Devgram Settings. */
+    private int[] devgramRadius(int[] radius) {
+        final int roundness = DevgramConfig.avatarRoundness();
+        if (roundness >= 100 || !(staticThumbDrawable instanceof org.telegram.ui.Components.AvatarDrawable)) {
+            return radius;
+        }
+        final int max = Math.round(Math.min(imageW, imageH) / 2f * roundness / 100f);
+        for (int a = 0; a < 4; a++) {
+            devgramCorners[a] = Math.min(radius[a], max);
+        }
+        return devgramCorners;
+    }
+
     protected void drawDrawable(Canvas canvas, Drawable drawable, int alpha, BitmapShader shader, int orientation, int invert, int isPressed) {
         float imageX, imageY, imageH, imageW;
         RectF drawRegion;
@@ -1305,6 +1320,7 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
         colorFilter = this.colorFilter;
         roundRadius = this.roundRadius;
         if (!useRoundRadius) roundRadius = emptyRoundRadius;
+        roundRadius = devgramRadius(roundRadius);
         if (bitmapPainter != null && drawable instanceof BitmapDrawable && !(drawable instanceof RLottieDrawable)) {
             if (drawable instanceof AnimatedFileDrawable) {
                 final AnimatedFileDrawable animation = (AnimatedFileDrawable) drawable;
@@ -1885,6 +1901,7 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
             animationNotReady = animation != null && !animation.hasBitmap() || lottieDrawable != null && !lottieDrawable.hasBitmap();
             colorFilter = this.colorFilter;
             if (!useRoundRadius) roundRadius = emptyRoundRadius;
+            roundRadius = devgramRadius(roundRadius);
 
             if (animation != null) {
                 animation.setRoundRadius(roundRadius);

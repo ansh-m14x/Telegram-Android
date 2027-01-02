@@ -1277,6 +1277,7 @@ public class ChatActivity extends BaseFragment implements
     public final static int OPTION_ADD_STICKER_TO_FAVORITES = 20;
     public final static int OPTION_DELETE_STICKER_FROM_FAVORITES = 21;
     public final static int OPTION_COPY_LINK = 22;
+    private final static int OPTION_DEVGRAM_DETAILS = 9001;
     public final static int OPTION_REPORT_CHAT = 23;
     public final static int OPTION_CANCEL_SENDING = 24;
     public final static int OPTION_UNVOTE = 25;
@@ -33037,6 +33038,11 @@ public class ChatActivity extends BaseFragment implements
                 selectedObject = message;
                 selectedObjectGroup = groupedMessages;
                 fillMessageMenu(primaryMessage, icons, items, options);
+                if (!options.isEmpty() && org.telegram.messenger.DevgramConfig.isOn(org.telegram.messenger.DevgramConfig.MESSAGE_DETAILS)) {
+                    items.add("Details");
+                    options.add(OPTION_DEVGRAM_DETAILS);
+                    icons.add(R.drawable.msg_info);
+                }
             }
 
             if (selectedObject != null && selectedObject.isHiddenSensitive() && !selectedObject.isMediaSpoilersRevealed) {
@@ -35402,6 +35408,30 @@ public class ChatActivity extends BaseFragment implements
         MediaController.saveFile(path, getParentActivity(), messageObject.isVideo() ? 1 : 0, null, null);
     }
 
+    private void devgramShowDetails(MessageObject message) {
+        if (message == null || getParentActivity() == null) {
+            return;
+        }
+        final StringBuilder info = new StringBuilder();
+        info.append("Message ID: ").append(message.getId());
+        info.append("\nChat ID: ").append(message.getDialogId());
+        info.append("\nSender ID: ").append(message.getSenderId());
+        info.append("\nSent: ").append(java.text.DateFormat.getDateTimeInstance().format(new java.util.Date(message.messageOwner.date * 1000L)));
+        if (message.messageOwner.edit_date != 0) {
+            info.append("\nEdited: ").append(java.text.DateFormat.getDateTimeInstance().format(new java.util.Date(message.messageOwner.edit_date * 1000L)));
+        }
+        if (message.getDocument() != null) {
+            info.append("\nFile size: ").append(AndroidUtilities.formatFileSize(message.getDocument().size));
+            info.append("\nFile type: ").append(message.getDocument().mime_type);
+        }
+        final AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity(), themeDelegate);
+        builder.setTitle("Message details");
+        builder.setMessage(info.toString());
+        builder.setPositiveButton("Copy", (dialog, which) -> AndroidUtilities.addToClipboard(info.toString()));
+        builder.setNegativeButton("Close", null);
+        showDialog(builder.create());
+    }
+
     private void processSelectedOption(int option) {
         if (selectedObject == null || getParentActivity() == null) {
             return;
@@ -35467,6 +35497,10 @@ public class ChatActivity extends BaseFragment implements
                 DialogsActivity fragment = new DialogsActivity(args);
                 fragment.setDelegate(this);
                 presentFragment(fragment);
+                break;
+            }
+            case OPTION_DEVGRAM_DETAILS: {
+                devgramShowDetails(selectedObject);
                 break;
             }
             case OPTION_COPY: {

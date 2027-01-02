@@ -7,7 +7,10 @@ import android.content.Intent;
 import android.graphics.Bitmap;
 import android.net.Uri;
 import android.view.View;
+import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.SeekBar;
+import android.widget.TextView;
 import android.widget.ScrollView;
 import android.widget.Toast;
 
@@ -15,12 +18,14 @@ import androidx.core.content.pm.ShortcutInfoCompat;
 import androidx.core.content.pm.ShortcutManagerCompat;
 import androidx.core.graphics.drawable.IconCompat;
 
+import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.DevgramConfig;
 import org.telegram.messenger.DevgramFont;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.ImageLoader;
 import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.ActionBar;
+import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Cells.TextCell;
@@ -58,6 +63,14 @@ public class DevgramSettingsActivity extends BaseFragment {
         addSwitch(layout, "Show download speed on files", DevgramConfig.SHOW_SPEED);
         addSwitch(layout, "Animated effects in private chats", DevgramConfig.CHAT_EFFECTS);
         addSwitch(layout, "Hide Premium emoji in keyboard", DevgramConfig.HIDE_PREMIUM_EMOJI);
+        addSwitch(layout, "Hide divider lines", DevgramConfig.HIDE_DIVIDERS);
+        addSwitch(layout, "Hide the floating button on the chat list", DevgramConfig.HIDE_FAB);
+        addSwitch(layout, "New switch style", DevgramConfig.NEW_SWITCH);
+        addSwitch(layout, "Hide unread counters on folder tabs", DevgramConfig.HIDE_TAB_COUNTERS);
+        addSwitch(layout, "Hide stories", DevgramConfig.HIDE_STORIES);
+        addSwitch(layout, "Message details in the message menu", DevgramConfig.MESSAGE_DETAILS);
+        addAvatarSlider(layout);
+        addRow(layout, "Chat list title", v -> editTitle());
         addRow(layout, DevgramFont.file().exists() ? "Change custom font" : "Custom font", v -> pickFile("*/*", PICK_FONT));
         addRow(layout, "Reset font to default", v -> {
             if (DevgramFont.file().delete()) {
@@ -168,6 +181,60 @@ public class DevgramSettingsActivity extends BaseFragment {
                 .setIntent(open)
                 .build();
         ShortcutManagerCompat.requestPinShortcut(context, shortcut, null);
+    }
+
+    private void addAvatarSlider(LinearLayout layout) {
+        final Context context = layout.getContext();
+        final TextView label = new TextView(context);
+        label.setTextSize(16);
+        label.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
+        label.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundWhite));
+        label.setPadding(AndroidUtilities.dp(21), AndroidUtilities.dp(12), AndroidUtilities.dp(21), 0);
+        label.setText("Avatar shape (square to circle)");
+        layout.addView(label, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+        final SeekBar bar = new SeekBar(context);
+        bar.setMax(100);
+        bar.setProgress(DevgramConfig.avatarRoundness());
+        bar.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundWhite));
+        bar.setPadding(AndroidUtilities.dp(21), AndroidUtilities.dp(14), AndroidUtilities.dp(21), AndroidUtilities.dp(14));
+        bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                if (fromUser) {
+                    DevgramConfig.setAvatarRoundness(progress);
+                }
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar seekBar) {
+            }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) {
+            }
+        });
+        layout.addView(bar, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+    }
+
+    private void editTitle() {
+        if (getParentActivity() == null) {
+            return;
+        }
+        final EditText input = new EditText(getParentActivity());
+        input.setSingleLine(true);
+        input.setHint("Devgram");
+        input.setText(DevgramConfig.homeTitle());
+        input.setTextColor(Theme.getColor(Theme.key_dialogTextBlack));
+        input.setHintTextColor(Theme.getColor(Theme.key_dialogTextHint));
+        final AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
+        builder.setTitle("Chat list title");
+        builder.setView(input);
+        builder.setPositiveButton("Save", (dialog, which) -> {
+            DevgramConfig.setHomeTitle(input.getText().toString());
+            toast("Close and reopen Devgram to apply");
+        });
+        builder.setNegativeButton("Cancel", null);
+        showDialog(builder.create());
     }
 
     private void addSwitch(LinearLayout layout, String title, String key) {
